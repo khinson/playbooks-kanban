@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.env.local
+.git
+.DS_Store
+*.tar.gz
+data/
+README.md
+agent-builder-v2.md
+playbook_webhooks.md
+.cursor

@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Board {
+  id          String            @id @default(cuid())
+  name        String
+  description String?
+  codePrefix  String            @default("TASK")
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  columns Column[]
+  fields  FieldDefinition[]
+  tasks   Task[]
+}
+
+model Column {
+  id       String @id @default(cuid())
+  boardId  String
+  name     String
+  order    Int
+  wipLimit Int?
+
+  board            Board             @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  tasks            Task[]
+  columnPlaybook   ColumnPlaybook?
+
+  @@index([boardId])
+}
+
+model FieldDefinition {
+  id          String  @id @default(cuid())
+  boardId     String
+  key         String
+  label       String
+  type        String
+  optionsJson String?
+  required    Boolean @default(false)
+  order       Int
+
+  board Board @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@unique([boardId, key])
+  @@index([boardId])
+}
+
+model Task {
+  id              String   @id @default(cuid())
+  boardId         String
+  columnId        String
+  code            String
+  title           String
+  description     String?
+  order           Int
+  fieldValuesJson String   @default("{}")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  board  Board         @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  column Column        @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  runs   PlaybookRun[]
+
+  @@index([boardId])
+  @@index([columnId])
+}
+
+model Playbook {
+  id                  String   @id @default(cuid())
+  name                String
+  description         String?
+  webhookBaseUrl      String   @default("https://app.writer.com")
+  playbookId          String
+  apiKey              String
+  declaredInputsJson  String   @default("[]")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  columnAssignments ColumnPlaybook[]
+}
+
+model ColumnPlaybook {
+  id               String  @id @default(cuid())
+  columnId         String  @unique
+  playbookId       String
+  autoTrigger      Boolean @default(true)
+  inputMappingJson String  @default("{}")
+
+  column   Column        @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  playbook Playbook      @relation(fields: [playbookId], references: [id], onDelete: Cascade)
+  runs     PlaybookRun[]
+
+  @@index([playbookId])
+}
+
+model Upload {
+  id          String   @id @default(cuid())
+  filename    String
+  mimetype    String
+  size        Int
+  storagePath String
+  createdAt   DateTime @default(now())
+}
+
+model PlaybookRun {
+  id               String    @id @default(cuid())
+  taskId           String
+  columnPlaybookId String
+  threadId         String?
+  status           String
+  startedAt        DateTime?
+  completedAt      DateTime?
+  error            String?
+  deliverablesPath String?
+  outputsJson      String?
+  manifestJson     String?
+  triggerKind      String    @default("auto")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  task           Task           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  columnPlaybook ColumnPlaybook @relation(fields: [columnPlaybookId], references: [id], onDelete: Cascade)
+  files          RunFile[]
+
+  @@index([taskId])
+  @@index([columnPlaybookId])
+  @@index([status])
+}
+
+model RunFile {
+  id          String   @id @default(cuid())
+  runId       String
+  filename    String
+  mimetype    String
+  size        Int
+  storagePath String
+  createdAt   DateTime @default(now())
+
+  run PlaybookRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+}
