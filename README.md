@@ -43,8 +43,7 @@ DELIVERABLES_DIR="./data/deliverables"
 
 ## Wiring up a real playbook
 
-1. Open `/playbooks` and **Register playbook**: paste your webhook host
-   (e.g. `https://api.writer.com`), the playbook ID, and the webhook API key.
+1. Open `/playbooks` and **Register playbook**: paste your playbook ID and the webhook API key.
 2. On the playbook detail page, declare each input the playbook expects (matching the IDs
    in the playbook itself).
 3. Open a board → **Settings → Automations**, pick the column you want to wire, choose
@@ -99,8 +98,6 @@ Dockerfile                   # Next.js standalone, port 8000, /app/data
 ## Out of scope (v1)
 
 - Multi-user auth (single-user; trust boundary is the deployment).
-- File-typed playbook inputs (multipart uploads from task attachments) — declared input
-  types are limited to `text` / `number` / `select`.
 - Real-time sync across tabs (4-second polling for active runs is plenty).
 - Direct WRITER MCP integration from inside the app — Agent Builder v2 MCP is the
   channel for deploying *this* container; the app itself only talks to playbook
