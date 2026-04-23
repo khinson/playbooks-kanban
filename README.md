@@ -1,4 +1,4 @@
-# Dispatch — Kanban for WRITER Agent Playbooks
+# Kanban for WRITER Agent Playbooks
 
 A single-user kanban workspace where each board column can be wired to a WRITER Agent
 Playbook. Drop a task into a wired column and the playbook runs automatically (or manually
